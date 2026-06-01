@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Student Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;--surface:#1a1d27;--card:#21253a;--border:#2e334d;
+  --accent:#4f8ef7;--accent2:#a78bfa;--green:#34d399;--red:#f87171;
+  --yellow:#fbbf24;--text:#e2e8f0;--muted:#64748b;
+  --font:'Sora',sans-serif;--mono:'DM Mono',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;padding:2rem 1rem}
+a{color:var(--accent)}
+
+/* HEADER */
+header{max-width:1100px;margin:0 auto 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.logo-row{display:flex;align-items:center;gap:.9rem}
+.logo{width:44px;height:44px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:12px;display:grid;place-items:center;font-size:1.3rem;flex-shrink:0}
+header h1{font-size:1.45rem;font-weight:700;letter-spacing:-.5px}
+header h1 small{display:block;font-size:.75rem;color:var(--muted);font-weight:400;margin-top:2px;font-family:var(--mono)}
+.api-pill{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:.3rem .8rem;font-size:.72rem;font-family:var(--mono);color:var(--green);display:flex;align-items:center;gap:.4rem}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* NAV TABS */
+.tabs{max-width:1100px;margin:0 auto 1.5rem;display:flex;gap:.4rem;border-bottom:1px solid var(--border);padding-bottom:0}
+.tab{background:none;border:none;color:var(--muted);font-family:var(--font);font-size:.88rem;font-weight:600;padding:.6rem 1.1rem;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .2s,border-color .2s}
+.tab.active{color:var(--accent);border-color:var(--accent)}
+.tab:hover:not(.active){color:var(--text)}
+
+.page{display:none;max-width:1100px;margin:0 auto}
+.page.active{display:block}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1rem;margin-bottom:2rem}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.2rem}
+.stat-box .val{font-size:1.9rem;font-weight:700;font-family:var(--mono)}
+.stat-box .lbl{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-top:2px}
+.blue{color:var(--accent)}.purple{color:var(--accent2)}.green{color:var(--green)}.yellow{color:var(--yellow)}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.6rem;margin-bottom:1.5rem}
+.card-title{font-size:.8rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:1px;font-family:var(--mono);margin-bottom:1.2rem}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.2rem}
+.field label{display:block;font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:.35rem}
+.field input,.field select,.field textarea{
+  width:100%;background:var(--card);border:1.5px solid var(--border);border-radius:8px;
+  color:var(--text);font-family:var(--font);font-size:.88rem;padding:.6rem .9rem;outline:none;transition:border-color .2s
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.field select option{background:var(--card)}
+.field textarea{resize:vertical;min-height:60px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--font);font-size:.86rem;font-weight:600;padding:.58rem 1.1rem;border-radius:8px;border:none;cursor:pointer;transition:opacity .15s,transform .1s;text-decoration:none}
+.btn:hover{opacity:.85}.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-success{background:var(--green);color:#0f1117}
+.btn-danger{background:var(--red);color:#fff}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--muted)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-sm{padding:.35rem .7rem;font-size:.78rem}
+.form-actions{display:flex;gap:.7rem;flex-wrap:wrap}
+
+/* TOOLBAR */
+.toolbar{display:flex;gap:.8rem;flex-wrap:wrap;margin-bottom:1rem;align-items:center}
+.toolbar input,.toolbar select{
+  background:var(--surface);border:1.5px solid var(--border);border-radius:8px;
+  color:var(--text);font-family:var(--font);font-size:.86rem;padding:.52rem .85rem;outline:none;transition:border-color .2s
+}
+.toolbar input{flex:1;min-width:180px}
+.toolbar input:focus,.toolbar select:focus{border-color:var(--accent)}
+.toolbar select option{background:var(--card)}
+
+/* TABLE */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:700px}
+thead{background:var(--card)}
+thead th{padding:.7rem 1rem;text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:600;font-family:var(--mono);white-space:nowrap}
+tbody tr{border-top:1px solid var(--border);transition:background .15s}
+tbody tr:hover{background:var(--card)}
+tbody td{padding:.75rem 1rem;font-size:.86rem;vertical-align:middle}
+
+.badge{display:inline-block;font-size:.68rem;font-weight:600;font-family:var(--mono);padding:.18rem .5rem;border-radius:20px;letter-spacing:.5px}
+.badge-A{background:#1e3a2a;color:var(--green)}
+.badge-B{background:#1e2f4a;color:var(--accent)}
+.badge-C{background:#2e2c1a;color:var(--yellow)}
+.badge-F{background:#3a1e1e;color:var(--red)}
+.badge-NA{background:var(--card);color:var(--muted)}
+
+.action-btns{display:flex;gap:.4rem}
+.icon-btn{background:none;border:1.5px solid var(--border);color:var(--muted);border-radius:7px;padding:.28rem .58rem;cursor:pointer;font-size:.78rem;transition:all .15s;font-family:var(--font)}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+.icon-btn.del:hover{border-color:var(--red);color:var(--red)}
+
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--muted)}
+.empty-state .icon{font-size:2.5rem;margin-bottom:.6rem}
+.empty-state p{font-size:.86rem}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:100;place-items:center}
+.modal-overlay.open{display:grid}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;width:100%;max-width:520px;margin:1rem;animation:popIn .18s ease}
+@keyframes popIn{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.modal h2{font-size:1.05rem;margin-bottom:1.4rem}
+.modal-footer{display:flex;gap:.7rem;margin-top:1.2rem;flex-wrap:wrap}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.75rem 1.1rem;font-size:.83rem;display:flex;align-items:center;gap:.5rem;transform:translateY(80px);opacity:0;transition:all .3s;z-index:200;box-shadow:0 8px 30px rgba(0,0,0,.4);max-width:280px}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* LOADING */
+.loader{display:inline-block;width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:.4rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* COURSE PAGE */
+.course-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem}
+.course-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.2rem;position:relative}
+.course-card h3{font-size:.95rem;margin-bottom:.3rem}
+.course-card .code{font-family:var(--mono);color:var(--accent);font-size:.78rem}
+.course-card .dur{color:var(--muted);font-size:.75rem;margin-top:.4rem}
+.course-card .del-btn{position:absolute;top:.8rem;right:.8rem}
+
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-row">
+    <div class="logo">🎓</div>
+    <div>
+      <h1>Student Management System <small>Fullstack — Node.js + Express + SQLite</small></h1>
+    </div>
+  </div>
+  <div class="api-pill"><span class="dot"></span> API Connected</div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('students')">👨‍🎓 Students</button>
+  <button class="tab" onclick="switchTab('courses')">📚 Courses</button>
+</div>
+
+<!-- ====== STUDENTS PAGE ====== -->
+<div class="page active" id="page-students">
+
+  <div class="stats">
+    <div class="stat-box"><div class="val blue" id="stat-total">…</div><div class="lbl">Total Students</div></div>
+    <div class="stat-box"><div class="val green" id="stat-a">…</div><div class="lbl">Grade A</div></div>
+    <div class="stat-box"><div class="val purple" id="stat-avg">…</div><div class="lbl">Avg Score</div></div>
+    <div class="stat-box"><div class="val yellow" id="stat-courses">…</div><div class="lbl">Courses</div></div>
+  </div>
+
+  <!-- ADD FORM -->
+  <div class="card">
+    <div class="card-title">➕ Add New Student</div>
+    <div class="form-grid">
+      <div class="field"><label>Full Name *</label><input id="f-name" placeholder="e.g. Aryan Sharma"/></div>
+      <div class="field"><label>Roll Number *</label><input id="f-roll" placeholder="e.g. CS2024001"/></div>
+      <div class="field"><label>Course</label><select id="f-course"><option value="">Select course…</option></select></div>
+      <div class="field"><label>Year</label>
+        <select id="f-year">
+          <option value="">Select year…</option>
+          <option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option>
+        </select>
+      </div>
+      <div class="field"><label>Score (0–100)</label><input id="f-score" type="number" min="0" max="100" placeholder="e.g. 85"/></div>
+      <div class="field"><label>Email</label><input id="f-email" type="email" placeholder="student@email.com"/></div>
+      <div class="field"><label>Phone</label><input id="f-phone" placeholder="9876543210"/></div>
+      <div class="field"><label>Address</label><input id="f-address" placeholder="City / State"/></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="addStudent()">➕ Add Student</button>
+      <button class="btn btn-ghost" onclick="clearAddForm()">✕ Clear</button>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="toolbar">
+    <input id="search" placeholder="🔍  Search name, roll, email…" oninput="loadStudents()"/>
+    <select id="filter-course" onchange="loadStudents()"><option value="">All Courses</option></select>
+    <select id="filter-grade" onchange="loadStudents()">
+      <option value="">All Grades</option>
+      <option>A</option><option>B</option><option>C</option><option>F</option>
+    </select>
+    <button class="btn btn-ghost btn-sm" onclick="loadStudents()">🔄 Refresh</button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Name</th><th>Roll No</th><th>Course</th><th>Year</th>
+          <th>Score</th><th>Grade</th><th>Email</th><th>Phone</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ====== COURSES PAGE ====== -->
+<div class="page" id="page-courses">
+  <div class="card">
+    <div class="card-title">➕ Add New Course</div>
+    <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+      <div class="field"><label>Course Name *</label><input id="c-name" placeholder="e.g. Data Science"/></div>
+      <div class="field"><label>Code *</label><input id="c-code" placeholder="e.g. DS"/></div>
+      <div class="field"><label>Duration</label><input id="c-dur" placeholder="3 Years"/></div>
+    </div>
+    <button class="btn btn-primary" onclick="addCourse()">➕ Add Course</button>
+  </div>
+  <div class="course-grid" id="course-grid"></div>
+</div>
+
+
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <h2>✏️ Edit Student</h2>
+    <input type="hidden" id="edit-id"/>
+    <div class="form-grid">
+      <div class="field"><label>Full Name</label><input id="e-name"/></div>
+      <div class="field"><label>Roll Number</label><input id="e-roll"/></div>
+      <div class="field"><label>Course</label><select id="e-course"></select></div>
+      <div class="field"><label>Year</label>
+        <select id="e-year">
+          <option value="">—</option>
+          <option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option>
+        </select>
+      </div>
+      <div class="field"><label>Score</label><input id="e-score" type="number" min="0" max="100"/></div>
+      <div class="field"><label>Email</label><input id="e-email" type="email"/></div>
+      <div class="field"><label>Phone</label><input id="e-phone"/></div>
+      <div class="field"><label>Address</label><input id="e-address"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-success" onclick="saveEdit()">💾 Save Changes</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONFIG ──────────────────────────
+const API = 'http://localhost:3000/api';
+
+// ── UTILS ───────────────────────────
+function toast(msg, emoji='✅') {
+  const t = document.getElementById('toast');
+  t.innerHTML = `${emoji} ${msg}`;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+async function apiFetch(path, opts={}) {
+  const res = await fetch(API + path, {
+    headers: {'Content-Type':'application/json'},
+    ...opts
+  });
+  const data = await res.json();
+  if (!data.success) throw new Error(data.message || 'API error');
+  return data;
+}
+
+function getGrade(score) {
+  if (score == null || score === '') return '—';
+  if (score >= 80) return 'A';
+  if (score >= 60) return 'B';
+  if (score >= 40) return 'C';
+  return 'F';
+}
+
+// ── TABS ────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'courses') loadCourses();
+}
+
+// ── COURSES ─────────────────────────
+let coursesCache = [];
+
+async function loadCourses() {
+  const { data } = await apiFetch('/courses');
+  coursesCache = data;
+
+  // populate selects
+  ['f-course','e-course','filter-course'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const defaultOpt = id === 'filter-course' ? '<option value="">All Courses</option>' : '<option value="">Select course…</option>';
+    el.innerHTML = defaultOpt + data.map(c =>
+      `<option value="${c.id}">${c.name} (${c.code})</option>`
+    ).join('');
+  });
+
+  // render course cards
+  const grid = document.getElementById('course-grid');
+  if (!grid) return;
+  grid.innerHTML = data.length ? data.map(c => `
+    <div class="course-card">
+      <h3>${c.name}</h3>
+      <div class="code">${c.code}</div>
+      <div class="dur">⏱ ${c.duration}</div>
+      <button class="icon-btn del del-btn btn-sm" onclick="deleteCourse(${c.id},'${c.name}')">🗑</button>
+    </div>`).join('') : '<p style="color:var(--muted);font-size:.85rem">No courses yet.</p>';
+}
+
+async function addCourse() {
+  const name = document.getElementById('c-name').value.trim();
+  const code = document.getElementById('c-code').value.trim().toUpperCase();
+  const duration = document.getElementById('c-dur').value.trim() || '3 Years';
+  if (!name || !code) return toast('Name & Code are required','⚠️');
+  try {
+    await apiFetch('/courses', { method:'POST', body: JSON.stringify({name,code,duration})});
+    toast(`Course "${name}" added`);
+    document.getElementById('c-name').value='';
+    document.getElementById('c-code').value='';
+    document.getElementById('c-dur').value='';
+    loadCourses();
+  } catch(e) { toast(e.message,'❌'); }
+}
+
+async function deleteCourse(id, name) {
+  if (!confirm(`Delete course "${name}"?`)) return;
+  try {
+    await apiFetch('/courses/'+id, {method:'DELETE'});
+    toast(`"${name}" deleted`,'🗑');
+    loadCourses();
+  } catch(e) { toast(e.message,'❌'); }
+}
+
+// ── STUDENTS ────────────────────────
+async function loadStudents() {
+  const search = document.getElementById('search').value;
+  const course_id = document.getElementById('filter-course').value;
+  const grade = document.getElementById('filter-grade').value;
+  const params = new URLSearchParams();
+  if (search) params.set('search', search);
+  if (course_id) params.set('course_id', course_id);
+  if (grade) params.set('grade', grade);
+
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state"><span class="loader"></span> Loading…</div></td></tr>`;
+
+  try {
+    const { data } = await apiFetch('/students?' + params.toString());
+    if (!data.length) {
+      tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state"><div class="icon">📭</div><p>No students found.</p></div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.map((s,i) => {
+      const grade = s.grade || getGrade(s.score);
+      const bc = grade === '—' ? 'badge-NA' : `badge-${grade}`;
+      return `<tr>
+        <td>${i+1}</td>
+        <td><strong>${s.name}</strong></td>
+        <td style="font-family:var(--mono);color:var(--accent)">${s.roll_no}</td>
+        <td>${s.course_name || '—'}</td>
+        <td>${s.year || '—'}</td>
+        <td style="font-family:var(--mono)">${s.score != null ? s.score+'/100' : '—'}</td>
+        <td><span class="badge ${bc}">${grade}</span></td>
+        <td style="color:var(--muted);font-size:.8rem">${s.email || '—'}</td>
+        <td style="color:var(--muted);font-size:.8rem">${s.phone || '—'}</td>
+        <td><div class="action-btns">
+          <button class="icon-btn" onclick="openEdit(${s.id})">✏️ Edit</button>
+          <button class="icon-btn del" onclick="deleteStudent(${s.id},'${s.name}')">🗑 Del</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  } catch(e) {
+    tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state"><div class="icon">⚠️</div><p>${e.message}</p></div></td></tr>`;
+  }
+}
+
+async function loadStats() {
+  try {
+    const { data } = await apiFetch('/stats');
+    document.getElementById('stat-total').textContent = data.total;
+    document.getElementById('stat-a').textContent = data.gradeA;
+    document.getElementById('stat-avg').textContent = data.avg ?? '—';
+    document.getElementById('stat-courses').textContent = data.courses;
+  } catch(e) {}
+}
+
+async function addStudent() {
+  const body = {
+    name:      document.getElementById('f-name').value.trim(),
+    roll_no:   document.getElementById('f-roll').value.trim(),
+    course_id: document.getElementById('f-course').value || null,
+    year:      document.getElementById('f-year').value || null,
+    score:     document.getElementById('f-score').value !== '' ? parseFloat(document.getElementById('f-score').value) : null,
+    email:     document.getElementById('f-email').value.trim() || null,
+    phone:     document.getElementById('f-phone').value.trim() || null,
+    address:   document.getElementById('f-address').value.trim() || null,
+  };
+  if (!body.name || !body.roll_no) return toast('Name & Roll No are required','⚠️');
+  try {
+    await apiFetch('/students', {method:'POST', body: JSON.stringify(body)});
+    toast(`${body.name} added!`);
+    clearAddForm();
+    loadStudents();
+    loadStats();
+  } catch(e) { toast(e.message,'❌'); }
+}
+
+function clearAddForm() {
+  ['f-name','f-roll','f-email','f-phone','f-address','f-score'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('f-course').value='';
+  document.getElementById('f-year').value='';
+}
+
+async function deleteStudent(id, name) {
+  if (!confirm(`Delete "${name}"?`)) return;
+  try {
+    await apiFetch('/students/'+id, {method:'DELETE'});
+    toast(`${name} deleted`,'🗑');
+    loadStudents(); loadStats();
+  } catch(e) { toast(e.message,'❌'); }
+}
+
+async function openEdit(id) {
+  try {
+    const { data: s } = await apiFetch('/students/'+id);
+    document.getElementById('edit-id').value   = s.id;
+    document.getElementById('e-name').value    = s.name;
+    document.getElementById('e-roll').value    = s.roll_no;
+    document.getElementById('e-score').value   = s.score ?? '';
+    document.getElementById('e-email').value   = s.email || '';
+    document.getElementById('e-phone').value   = s.phone || '';
+    document.getElementById('e-address').value = s.address || '';
+
+    // populate course select then set value
+    await loadCourses();
+    document.getElementById('e-course').value  = s.course_id || '';
+    document.getElementById('e-year').value    = s.year || '';
+
+    document.getElementById('edit-modal').classList.add('open');
+  } catch(e) { toast(e.message,'❌'); }
+}
+
+function closeModal() { document.getElementById('edit-modal').classList.remove('open'); }
+
+async function saveEdit() {
+  const id = document.getElementById('edit-id').value;
+  const body = {
+    name:      document.getElementById('e-name').value.trim(),
+    roll_no:   document.getElementById('e-roll').value.trim(),
+    course_id: document.getElementById('e-course').value || null,
+    year:      document.getElementById('e-year').value || null,
+    score:     document.getElementById('e-score').value !== '' ? parseFloat(document.getElementById('e-score').value) : null,
+    email:     document.getElementById('e-email').value.trim() || null,
+    phone:     document.getElementById('e-phone').value.trim() || null,
+    address:   document.getElementById('e-address').value.trim() || null,
+  };
+  if (!body.name || !body.roll_no) return toast('Name & Roll required','⚠️');
+  try {
+    await apiFetch('/students/'+id, {method:'PUT', body: JSON.stringify(body)});
+    toast(`${body.name} updated!`,'✏️');
+    closeModal(); loadStudents(); loadStats();
+  } catch(e) { toast(e.message,'❌'); }
+}
+
+// close modal on overlay click
+document.getElementById('edit-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('edit-modal')) closeModal();
+});
+
+// ── INIT ────────────────────────────
+(async () => {
+  await loadCourses();
+  await loadStudents();
+  await loadStats();
+})();
+</script>
+</body>
+</html>
